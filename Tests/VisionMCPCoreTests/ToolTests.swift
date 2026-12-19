@@ -438,7 +438,7 @@ struct ObjectTests {
         let lines = Mutex<[String]>([])
         let handler = VisionMCPServer.handler(tools: tools(), log: { line in lines.withLock { $0.append(line) } })
         let reply = await handler.respond(
-            to: #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"vision_detect_horizon","arguments":{"url":"/invented/private-name.png","bogus":1}}}"#)
+            to: #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"vision_detect_horizon","arguments":{"url":"/invented/private-name.png","bogus":1}}}"#)
         #expect(try #require(reply).contains("\"isError\":true"))
         let written = lines.withLock { $0 }
         #expect(written.count == 1)
