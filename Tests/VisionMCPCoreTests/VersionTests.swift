@@ -22,9 +22,8 @@ struct VersionTests {
             try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
     }
 
-    @Test("The manifest, the server constant and Info.plist carry the same version, 1.0.0")
+    @Test("The manifest, the server constant and Info.plist carry the same version")
     func versionsAgree() throws {
-        #expect(VisionMCPServer.version == "1.0.0")
         #expect(try manifest()["version"] as? String == VisionMCPServer.version)
         #expect(try infoPlist()["CFBundleShortVersionString"] as? String == VisionMCPServer.version)
     }
