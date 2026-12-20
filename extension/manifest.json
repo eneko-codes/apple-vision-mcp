@@ -38,95 +38,95 @@
   "tools": [
     {
       "name": "vision_status",
-      "description": "Reads the folders this server can reach, the path of its program file, and the download state of the segmentation model (assetStatus of GenerateIterativeSegmentationRequest). It opens none of the folders, reads no file and downloads nothing, so it shows no macOS permission dialog."
+      "description": "Lists the folders this server reaches and the download state of the segmentation model."
     },
     {
       "name": "vision_list_supported_values",
-      "description": "Asks a Vision request instance what it supports: supportedRevisions for every request, and where the request has them supportedRecognitionLanguages, supportedBarcodeSymbologies, supportedSymbologies, supportedAnimals, supportedIdentifiers, supportedJointNames and supportedJointsGroupNames. It reads no file."
+      "description": "Lists the revisions, languages, symbologies and other values that a Vision request supports."
     },
     {
       "name": "vision_recognize_text",
-      "description": "Runs RecognizeTextRequest on one image file at its full size and returns one row for each line of text Vision found. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Recognizes the lines of text in one image file."
     },
     {
       "name": "vision_recognize_documents",
-      "description": "Runs RecognizeDocumentsRequest on one image file and flattens each DocumentObservation into elements: title, paragraphs, tables with their cells, lists, barcodes and data-detector matches. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Recognizes the structure of a document in one image file: title, paragraphs, tables, lists and barcodes."
     },
     {
       "name": "vision_detect_text_rectangles",
-      "description": "Runs DetectTextRectanglesRequest on one image file: it locates text without reading it. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Locates the text in one image file without reading it."
     },
     {
       "name": "vision_detect_barcodes",
-      "description": "Runs DetectBarcodesRequest on one image file. Nothing here opens a link a code holds. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects the barcodes and QR codes in one image file and reads their payloads."
     },
     {
       "name": "vision_classify_image",
-      "description": "Runs ClassifyImageRequest on one image file. With minimumPrecision and forRecall, or minimumRecall and forPrecision, it keeps only the classifications for which hasMinimumPrecision(_:forRecall:) or hasMinimumRecall(_:forPrecision:) is true. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Classifies the content of one image file into labels with confidences."
     },
     {
       "name": "vision_detect_faces",
-      "description": "Runs DetectFaceRectanglesRequest, DetectFaceLandmarksRequest or DetectFaceCaptureQualityRequest on one image file. It finds faces and never identifies a person. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects the faces in one image file: rectangles, landmarks or capture quality. It identifies nobody."
     },
     {
       "name": "vision_detect_humans",
-      "description": "Runs DetectHumanRectanglesRequest on one image file and finds a box for each person. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects the people in one image file as bounding boxes."
     },
     {
       "name": "vision_detect_human_pose",
-      "description": "Runs DetectHumanBodyPoseRequest, DetectHumanBodyPose3DRequest or DetectHumanHandPoseRequest on one image file. A body pose includes the joints of the head (nose, eyes, ears) but is not a face detection. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects the body, 3D body or hand poses of the people in one image file."
     },
     {
       "name": "vision_detect_animals",
-      "description": "Runs RecognizeAnimalsRequest or DetectAnimalBodyPoseRequest on one image file. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Recognizes the animals in one image file or detects their body poses."
     },
     {
-      "name": "vision_generate_feature_print_distance",
-      "description": "Runs GenerateImageFeaturePrintRequest on url and on every entry of urls and measures FeaturePrintObservation.distance(to:) from url to each. Apple documents only that a shorter distance means more similar: there is no scale or threshold. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "name": "vision_compare_feature_prints",
+      "description": "Measures the feature print distance from one image to each of several others; a shorter distance means more similar."
     },
     {
       "name": "vision_calculate_aesthetics_scores",
-      "description": "Runs CalculateImageAestheticsScoresRequest on one image file. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Scores the aesthetics of one image file."
     },
     {
       "name": "vision_detect_lens_smudge",
-      "description": "Runs DetectLensSmudgeRequest on one image file. It needs an Apple silicon Mac, and motion blur or a long exposure can read as a smudge. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Estimates how likely it is that the lens that took one image file was smudged."
     },
     {
       "name": "vision_generate_saliency",
-      "description": "Runs GenerateAttentionBasedSaliencyImageRequest or GenerateObjectnessBasedSaliencyImageRequest on one image file. With outputURL it also creates one new PNG file there holding the heat map; it never overwrites a file, nothing here deletes the PNG, and it changes nothing else. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Finds the salient regions of one image file, and creates a PNG heat map there when given outputURL."
     },
     {
       "name": "vision_detect_contours",
-      "description": "Runs DetectContoursRequest on one image file and flattens the contour tree. With polygonApproximationEpsilon each contour is first replaced by Contour.polygonApproximation(epsilon:). The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects the contours in one image file."
     },
     {
       "name": "vision_detect_rectangles",
-      "description": "Runs DetectRectanglesRequest, or DetectDocumentSegmentationRequest for one document. With outputURL a documentSegmentation call also creates one new PNG file there holding its globalSegmentationMask; it never overwrites a file, nothing here deletes the PNG, and it changes nothing else. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects rectangles or the document in one image file, and creates a PNG of the document mask when given outputURL."
     },
     {
       "name": "vision_detect_horizon",
-      "description": "Runs DetectHorizonRequest on one image file. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Detects the angle of the horizon in one image file."
     },
     {
       "name": "vision_generate_mask",
-      "description": "Runs GenerateForegroundInstanceMaskRequest, GeneratePersonInstanceMaskRequest or GeneratePersonSegmentationRequest on one image file. With outputURL it creates one new PNG file there; it never overwrites a file, nothing here deletes the PNG, and it changes nothing else. For an instance request the PNG holds the output chosen (mask, scaledMask via generateScaledMask, or maskedImage via generateMaskedImage); for personSegmentation it holds the quality mask. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Generates a foreground, person instance or person segmentation mask of one image file, and creates a PNG of it when given outputURL."
     },
     {
       "name": "vision_segment_object",
-      "description": "Runs GenerateIterativeSegmentationRequest on one image file, seeded with exactly one of seedPoint, seedBox or seedScribbleBuffer and refined by includedPoints and excludedPoints. With outputURL it creates one new PNG file there holding the mask; it never overwrites a file, nothing here deletes the PNG, and it changes nothing else. The request needs a segmentation model that Vision downloads from Apple: with downloadAssets=true and the model missing, this call starts that download to the Mac's system storage, which this server cannot remove or undo. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Segments one object of an image file from a seed, optionally creating a PNG mask and downloading Apple's segmentation model."
     },
     {
       "name": "vision_align_images",
-      "description": "Runs TrackTranslationalImageRegistrationRequest, TrackHomographicImageRegistrationRequest or TrackOpticalFlowRequest between sourceURL and targetURL through TargetedImageRequestHandler. Optical flow needs two images of equal dimensions and can take about ten seconds. It finds how one image must move to lie over the other; it does not say whether they show the same thing, and two unrelated images can give a high confidence. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Estimates how one image must move to lie over another, as a translation, a homography or optical flow."
     },
     {
       "name": "vision_perform_coreml",
-      "description": "Runs CoreMLRequest with a compiled Core ML model (a .mlmodelc folder) on one image file. With outputURL, a model whose output is an image creates one new PNG file there holding the first such output; it never overwrites a file, nothing here deletes the PNG, and it changes nothing else. Confidences are the model's own and are not normalized to 0–1. The model is whatever the caller supplies, and its observations are returned whatever they describe, faces included. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Runs a compiled Core ML model on one image file, and creates a PNG of the model's image output when given outputURL."
     },
     {
       "name": "vision_process_video",
-      "description": "Runs one request over a video file through VideoProcessor.addRequest and startAnalysis(of:): an image request with its default settings, or TrackObjectRequest, TrackRectangleRequest or DetectTrajectoriesRequest. Face requests are refused. Reading stops after 150 seconds. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
+      "description": "Runs one Vision request over a video file and reports its observations with their time ranges."
     }
   ],
   "compatibility": {
