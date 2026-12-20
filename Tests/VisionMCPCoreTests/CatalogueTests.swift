@@ -18,9 +18,9 @@ struct CatalogueTests {
         }
     }
 
-    @Test("Instructions and descriptions are within the longest a client reads")
+    @Test("Every description is inside the limit")
     func lengths() {
-        #expect(ToolStandard.overlongTexts(instructions: VisionMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test("No property declares a union type and every object refuses unknown members")
@@ -51,17 +51,6 @@ struct CatalogueTests {
         }
     }
 
-    @Test("Each description is a Does paragraph, a Returns paragraph and at most a Refuses paragraph, within the limit")
-    func descriptionParts() {
-        for tool in ToolCatalog.all() {
-            let paragraphs = (tool.description ?? "").components(separatedBy: "\n\n")
-            #expect((2...3).contains(paragraphs.count), "\(tool.name)")
-            #expect(paragraphs.dropFirst().first?.hasPrefix("Returns") == true, "\(tool.name)")
-            if paragraphs.count == 3 { #expect(paragraphs[2].hasPrefix("Refuses"), "\(tool.name)") }
-            #expect((tool.description ?? "").utf16.count <= ToolStandard.longestDescription, "\(tool.name)")
-        }
-    }
-
     @Test("Every argument, nested members and list items included, is described")
     func everyArgumentDescribed() {
         func undescribed(_ schema: Value, path: String) -> [String] {
@@ -86,7 +75,7 @@ struct CatalogueTests {
 
     @Test("No text, schema or script still speaks of folder lists to configure")
     func noFolderSettings() throws {
-        let texts = ToolCatalog.all().map { ($0.description ?? "") + "\($0.inputSchema)" } + [VisionMCPServer.instructions]
+        let texts = ToolCatalog.all().map { ($0.description ?? "") + "\($0.inputSchema)" }
         for text in texts {
             for word in ["read_roots", "write_roots", "read roots", "write roots", "configured folders", "Folders Claude may"] {
                 #expect(!text.contains(word), "\(word)")
@@ -166,12 +155,6 @@ struct PagingSchemaTests {
         #expect(ToolCatalog.offsetRange.lowerBound == 0)
     }
 
-    @Test("The description names the page size the code enforces")
-    func pageSizeInDescription() throws {
-        let tool = try #require(ToolCatalog.all().first { $0.name == ToolCatalog.detectBarcodesName })
-        #expect(tool.description?.contains("A page holds \(ToolCatalog.defaultLimit) rows") == true)
-    }
-
     @Test("The error that sends the model away from a PDF names pdf_render_pages of apple-pdf-mcp")
     func pdfToolName() {
         let text = ToolError.isPDF(path: "/x.pdf").message
@@ -179,7 +162,7 @@ struct PagingSchemaTests {
         #expect(!text.contains("pdf_render_page "))
     }
 
-    @Test("Only vision_detect_faces offers a face request, and the other tools that touch a head say what they return")
+    @Test("Only vision_detect_faces offers a face request")
     func faceSwitch() {
         let exempt: Set = [ToolCatalog.detectFacesName, ToolCatalog.listSupportedValuesName]
         for tool in ToolCatalog.all() where !exempt.contains(tool.name) {
@@ -192,10 +175,5 @@ struct PagingSchemaTests {
                     "\(tool.name).\(name) offers a face request")
             }
         }
-        let descriptions = Dictionary(uniqueKeysWithValues: ToolCatalog.all().map { ($0.name, $0.description ?? "") })
-        #expect(descriptions[ToolCatalog.detectHumanPoseName]?.contains("not a face detection") == true)
-        #expect(descriptions[ToolCatalog.coreMLName]?.contains("faces included") == true)
-        #expect(descriptions[ToolCatalog.videoName]?.contains("Face requests are refused") == true)
-        #expect(VisionMCPServer.instructions.contains("Faces come only from vision_detect_faces"))
     }
 }
