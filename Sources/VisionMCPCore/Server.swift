@@ -2,7 +2,7 @@ import Foundation
 
 public enum VisionMCPServer {
     public static let name = "apple-vision-mcp"
-    public static let version = "2.0.0"
+    public static let version = "2.0.1"
 
     public static func run(store: any VisionStore = SystemVisionStore()) async {
         Diagnostics.started(version: version)
