@@ -117,7 +117,7 @@
       "description": "Runs GenerateIterativeSegmentationRequest on one image file, seeded with exactly one of seedPoint, seedBox or seedScribbleBuffer and refined by includedPoints and excludedPoints. With outputURL it creates one new PNG file there holding the mask; it never overwrites a file, nothing here deletes the PNG, and it changes nothing else. The request needs a segmentation model that Vision downloads from Apple: with downloadAssets=true and the model missing, this call starts that download to the Mac's system storage, which this server cannot remove or undo. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
     },
     {
-      "name": "vision_register_images",
+      "name": "vision_align_images",
       "description": "Runs TrackTranslationalImageRegistrationRequest, TrackHomographicImageRegistrationRequest or TrackOpticalFlowRequest between sourceURL and targetURL through TargetedImageRequestHandler. Optical flow needs two images of equal dimensions and can take about ten seconds. It finds how one image must move to lie over the other; it does not say whether they show the same thing, and two unrelated images can give a high confidence. The first request after the Mac or this server starts can take about a minute while Vision prepares its models; a call is abandoned after 180 seconds."
     },
     {

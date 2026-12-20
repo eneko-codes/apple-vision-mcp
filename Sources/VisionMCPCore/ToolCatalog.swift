@@ -22,7 +22,7 @@ public enum ToolCatalog {
     public static let horizonName = "vision_detect_horizon"
     public static let maskName = "vision_generate_mask"
     public static let segmentObjectName = "vision_segment_object"
-    public static let registerImagesName = "vision_register_images"
+    public static let registerImagesName = "vision_align_images"
     public static let coreMLName = "vision_perform_coreml"
     public static let videoName = "vision_process_video"
 
