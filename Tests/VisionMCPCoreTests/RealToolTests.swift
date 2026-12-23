@@ -4,7 +4,7 @@ import Testing
 
 @testable import VisionMCPCore
 
-@Suite("Every tool on drawn images and a generated video", .serialized, .needsVisionHardware)
+@Suite("Every tool on drawn images and a generated video", .serialized)
 struct RealToolTests {
 
     private let harness = RealHarness()
