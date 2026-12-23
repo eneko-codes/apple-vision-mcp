@@ -83,7 +83,7 @@ swift build --build-tests
 swift test
 ```
 
-The tests that run Vision itself draw their own text, QR codes, shapes, a page on a table and moving squares, generate a video, and include a photo stored with EXIF orientation 6. They write into a directory under `$TMPDIR` that is removed afterwards, and they are skipped on GitHub's runners, where Vision never returns. The others run against an in-memory store.
+The tests that run Vision itself draw their own text, QR codes, shapes, a page on a table and moving squares, generate a video, and include a photo stored with EXIF orientation 6. They write into a directory under `$TMPDIR` that is removed afterwards. The others run against an in-memory store.
 
 ## Known limits
 

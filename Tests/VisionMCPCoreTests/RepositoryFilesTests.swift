@@ -85,11 +85,11 @@ struct RepositoryFilesTests {
         }
     }
 
-    @Test("Swift, shell, YAML and property-list files hold no comment, apart from what a tool reads")
+    @Test("Swift, shell and property-list files hold no comment, apart from what a tool reads")
     func noComments() throws {
         let kinds: [(folder: String, extensions: Set<String>, marker: String, allowed: [String])] = [
             ("Sources", ["swift"], "//", []), ("Tests", ["swift"], "//", []),
-            ("scripts", ["sh"], "#", ["#!"]), (".github", ["yml"], "#", []), ("Resources", ["plist"], "<!--", []),
+            ("scripts", ["sh"], "#", ["#!"]), ("Resources", ["plist"], "<!--", []),
         ]
         var found: [String] = []
         for kind in kinds {

@@ -5,7 +5,7 @@ import Vision
 
 @testable import VisionMCPCore
 
-@Suite("Video and observations", .serialized, .needsVisionHardware)
+@Suite("Video and observations", .serialized)
 struct VideoTests {
 
     private let harness = RealHarness()
