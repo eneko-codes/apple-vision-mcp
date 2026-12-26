@@ -2,6 +2,20 @@ import Foundation
 
 enum FilePath {
     static func resolve(_ raw: String, argument: String) throws -> String {
+        canonical(try absolute(raw, argument: argument)).path
+    }
+
+    static func followingAliases(_ raw: String, argument: String, includingLast: Bool = true) throws -> String {
+        let path = try absolute(raw, argument: argument).path
+        do {
+            let followed = try FinderAlias.following(path, includingLast: includingLast, isReadable: FileAccess.canOpen)
+            return canonical(URL(fileURLWithPath: followed)).path
+        } catch let problem as FinderAlias.Problem {
+            throw ToolError.aliasNotFollowed(problem)
+        }
+    }
+
+    private static func absolute(_ raw: String, argument: String) throws -> URL {
         let trimmed = withoutFileScheme(raw)
         guard !trimmed.isEmpty else {
             throw ToolError.badArgument(name: argument, reason: "it is empty")
@@ -12,7 +26,7 @@ enum FilePath {
                 name: argument,
                 reason: "'\(ToolStandard.echo(trimmed))' is not absolute. Give a full path, one starting with ~, or a file:// URL")
         }
-        return canonical(URL(fileURLWithPath: expanded).standardizedFileURL).path
+        return URL(fileURLWithPath: expanded).standardizedFileURL
     }
 
     private static func withoutFileScheme(_ raw: String) -> String {
@@ -67,6 +81,13 @@ enum FileAccess {
         case EACCES: .filePermissionRefused(path: path, writing: writing)
         default: .accessFailed(path: path, detail: String(cString: strerror(code)))
         }
+    }
+
+    static func canOpen(_ path: String) -> Bool {
+        let descriptor = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+        guard descriptor >= 0 else { return false }
+        close(descriptor)
+        return true
     }
 
     static func requireReadable(_ path: String, kind: Kind = .regularFile) throws {

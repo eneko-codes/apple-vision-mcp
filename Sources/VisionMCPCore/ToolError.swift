@@ -6,6 +6,7 @@ public enum ToolError: Error, Equatable {
     case missingArgument(String)
     case badArgument(name: String, reason: String)
     case notFound(path: String)
+    case aliasNotFollowed(FinderAlias.Problem)
     case notAnImage(path: String)
     case isPDF(path: String)
     case notARegularFile(path: String, found: String, wanted: String)
@@ -79,6 +80,9 @@ public enum ToolError: Error, Equatable {
 
         case .notFound(let path):
             return "Nothing exists at '\(ToolStandard.echo(path))'."
+
+        case .aliasNotFollowed(let problem):
+            return problem.localizedDescription
 
         case .notAnImage(let path):
             return "'\(ToolStandard.echo(path))' could not be decoded as an image by ImageIO."

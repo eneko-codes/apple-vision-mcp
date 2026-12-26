@@ -23,7 +23,7 @@ Images and videos to run Vision against are drawn or generated under `$TMPDIR`, 
 ## Architecture
 
 - `Validation` checks every argument against the tool's own input schema in `ToolCatalog` (type, range, enumeration, unknown members at every depth) and moves a quantity into its range with the standard notice, so a schema and the code that enforces it cannot disagree.
-- `ToolCatalog.pathArguments` says which arguments are paths to read, lists of them, or a path to create. `FilePath` is the only code that turns one into the absolute path the store receives.
+- `ToolCatalog.pathArguments` says which arguments are paths to read, lists of them, or a path to create. `FilePath` is the only code that turns one into the absolute path the store receives, following Finder aliases with `FinderAlias` in every path to read and in the parent folders of a path to create; an alias at the output name is never followed.
 - `VisionStore.perform(_:)` takes a validated `VisionCall` and returns a `VisionOutcome` (header fields, rows, and whether the rows are complete). `VisionTools` pages the rows, builds the notices and renders JSON. `SystemVisionStore` is the only code that calls Vision, and `FakeVisionStore` stands in for it in the tests.
 - The objects of a call are never set by a tool: the files in `readPaths` and every `outputURL` in the outcome are the objects, so a tool cannot leave one out.
 - An argument that is omitted is left at the request's own default, read from a fresh instance. The schema advertises a default only for this server's own `limit`, `offset` and similar.

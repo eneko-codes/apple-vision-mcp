@@ -44,6 +44,8 @@ Row results are paged with `limit` and `offset`. The effect `create` means the t
 
 The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can open. It has no setting for folders.
 
+A Finder alias given as an image, a video, a model or a folder is followed to its original, and the result says so. An original that is gone or that the server cannot read fails the call. An alias that already stands at `outputURL` is never followed, so nothing is written through it.
+
 - It can read `~/Desktop`, `~/Documents`, `~/Code` and `~/Downloads`.
 - It creates new PNG files (masks and heat maps) only in `~/Downloads`, never over an existing file, never over a file the call reads, and only when a call passes `outputURL`.
 - It refuses anything that is not a regular file, apart from the `.mlmodelc` folder of a Core ML model.
