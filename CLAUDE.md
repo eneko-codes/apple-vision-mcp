@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This server exposes Vision's Swift API: 23 tools over text, document, barcode, classification, face, person, pose, animal, feature-print, aesthetics, lens-smudge, saliency, contour, rectangle, horizon, mask, segmentation, registration, optical-flow, Core ML and video requests.
+This server exposes Vision's Swift API: 24 tools over text, document, barcode, classification, face, person, pose, animal, feature-print, aesthetics, lens-smudge, saliency, contour, rectangle, horizon, mask, segmentation, registration, optical-flow, Core ML and video requests.
 
 ## Data
 
@@ -31,4 +31,5 @@ Images and videos to run Vision against are drawn or generated under `$TMPDIR`, 
 - Video stops reading once `limit + offset + 1` rows exist or at `analysisBudget`, and marks the result partial.
 - `vision_detect_faces` is the only tool whose request can be a face request: no other `request` enumeration holds one (`CatalogueTests` checks it), and `vision_process_video` refuses any request whose name contains "face" before it validates anything.
 - Anything that is not a `ToolError` becomes `ToolError.visionRequestFailed`, whose text tells the caller to try the same call again: a first request has failed with an `e5rt` error that its repetition did not.
+- The folders are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one.
 - A file is opened with `open(2)` and its error number is what decides the message: `EPERM` is the sandbox or a privacy refusal, `EACCES` the file's own permissions. An output is created with `O_EXCL`, so it can never replace a file, and is refused beforehand when it is, or is another name of, a file the call reads.
