@@ -26,24 +26,32 @@ public struct VisionTools: ToolHandler {
 
     public func handle(_ parameters: ToolCall) async -> ToolOutput {
         let started = ContinuousClock.now
-        let outcome = await Deadline.run(within: timeout) {
-            do {
-                return Result<Rendered, any Error>.success(try await run(parameters))
-            } catch {
-                return .failure(error)
+        let trail = FinderAlias.Trail()
+        let outcome = await FinderAlias.$trail.withValue(trail) {
+            await ToolStandard.$noticesAddedLater.withValue({ trail.notices }) {
+                await Deadline.run(within: timeout) {
+                    do {
+                        return Result<Rendered, any Error>.success(try await run(parameters))
+                    } catch {
+                        return .failure(error)
+                    }
+                }
             }
         }
         switch outcome {
         case .success(let rendered)?:
-            return ToolOutput(text: rendered.text, objects: rendered.objects)
+            return ToolOutput(text: ToolStandard.withNotices(trail.notices, rendered.text), objects: rendered.objects)
         case .failure(let error)?:
             let known = error as? KnownObjects
-            return failure(known?.error ?? error, tool: parameters.name, since: started, objects: known?.objects ?? [])
+            return failure(
+                known?.error ?? error, tool: parameters.name, since: started, objects: known?.objects ?? [],
+                notices: trail.notices)
         case nil:
             let writes = tools[parameters.name]?.annotations.readOnlyHint == false
             return failure(
                 ToolError.timedOut(seconds: Int(timeout.components.seconds), writes: writes),
-                tool: parameters.name, since: started, objects: (try? knownObjects(of: parameters)) ?? [])
+                tool: parameters.name, since: started, objects: (try? knownObjects(of: parameters)) ?? [],
+                notices: trail.notices)
         }
     }
 
@@ -67,11 +75,13 @@ public struct VisionTools: ToolHandler {
     }
 
     private func failure(
-        _ error: any Error, tool: String, since started: ContinuousClock.Instant, objects: [TouchedObject]
+        _ error: any Error, tool: String, since started: ContinuousClock.Instant, objects: [TouchedObject],
+        notices: [String]
     ) -> ToolOutput {
         Diagnostics.toolFailed(tool, error: error, since: started)
         let reported = error as? ToolError ?? ToolError.visionRequestFailed(String(describing: error))
-        return ToolOutput(failure: Diagnostics.kind(of: reported), text: reported.message, objects: objects)
+        return ToolOutput(failure: Diagnostics.kind(of: reported), text: ToolStandard.withNotices(notices, reported.message),
+            objects: objects)
     }
 
     private func run(_ parameters: ToolCall) async throws -> Rendered {
@@ -103,17 +113,17 @@ public struct VisionTools: ToolHandler {
             switch kind {
             case .read:
                 if let text = arguments[name]?.stringValue {
-                    readPaths[name] = [try FilePath.resolve(text, argument: name)]
+                    readPaths[name] = [try FilePath.followingAliases(text, argument: name)]
                 }
             case .readList:
                 if let items = arguments[name]?.arrayValue {
                     readPaths[name] = try items.compactMap(\.stringValue).map {
-                        try FilePath.resolve($0, argument: name)
+                        try FilePath.followingAliases($0, argument: name)
                     }
                 }
             case .write:
                 if let text = arguments[name]?.stringValue {
-                    writePaths[name] = try FilePath.resolve(text, argument: name)
+                    writePaths[name] = try FilePath.followingAliases(text, argument: name, includingLast: false)
                 }
             }
         }
