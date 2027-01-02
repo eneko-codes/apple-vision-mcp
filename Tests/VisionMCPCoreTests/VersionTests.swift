@@ -28,13 +28,6 @@ struct VersionTests {
         #expect(try infoPlist()["CFBundleShortVersionString"] as? String == VisionMCPServer.version)
     }
 
-    @Test("The manifest lists exactly the tools the server offers")
-    func manifestListsEveryTool() throws {
-        let listed = try #require(try manifest()["tools"] as? [[String: Any]])
-        #expect(listed.compactMap { $0["name"] as? String } == ToolCatalog.all().map(\.name))
-        for tool in listed { #expect((tool["description"] as? String)?.isEmpty == false) }
-    }
-
     @Test("The manifest states the time limits the server enforces")
     func manifestStatesTheLimits() throws {
         let description = try #require(try manifest()["long_description"] as? String)

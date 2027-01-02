@@ -8,7 +8,7 @@ Images and videos to run Vision against are drawn or generated under `$TMPDIR`, 
 
 ## Frameworks
 
-- [Vision](https://developer.apple.com/documentation/vision), the Swift API, for every request: `RecognizeDocumentsRequest` and `DetectLensSmudgeRequest` need macOS 26, `GenerateIterativeSegmentationRequest` macOS 27.
+- [Vision](https://developer.apple.com/documentation/vision), the Swift API, for every request.
 - [Image I/O](https://developer.apple.com/documentation/imageio) for `CGImagePropertyOrientation`, file validation and writing PNGs.
 - [Core ML](https://developer.apple.com/documentation/coreml) for `MLModel` and `CoreMLModelContainer`.
 - [Data Detection](https://developer.apple.com/documentation/datadetection) for the matches of a document.
@@ -29,7 +29,7 @@ Images and videos to run Vision against are drawn or generated under `$TMPDIR`, 
 - An argument that is omitted is left at the request's own default, read from a fresh instance. The schema advertises a default only for this server's own `limit`, `offset` and similar.
 - The orientation stored in a file is applied when `orientation` is omitted, and images are never reduced.
 - Video stops reading once `limit + offset + 1` rows exist or at `analysisBudget`, and marks the result partial.
-- `vision_detect_faces` is the only tool whose request can be a face request: no other `request` enumeration holds one (`CatalogueTests` checks it), and `vision_process_video` refuses any request whose name contains "face" before it validates anything.
+- `vision_detect_faces` is the only tool whose request can be a face request: no other `request` enumeration holds one (`CatalogueTests` checks it), except that of `vision_list_supported_values`, which runs no request, and `vision_process_video` refuses any request whose name contains "face" before it validates anything.
 - Anything that is not a `ToolError` becomes `ToolError.visionRequestFailed`, whose text tells the caller to try the same call again: a first request has failed with an `e5rt` error that its repetition did not.
 - The folders are the person's choice: `ChosenFolders` opens the panel, keeps the bookmarks and reopens them, and no code or entitlement names one.
 - A file is opened with `open(2)` and its error number is what decides the message: `EPERM` is the sandbox or a privacy refusal, `EACCES` the file's own permissions. An output is created with `O_EXCL`, so it can never replace a file, and is refused beforehand when it is, or is another name of, a file the call reads.

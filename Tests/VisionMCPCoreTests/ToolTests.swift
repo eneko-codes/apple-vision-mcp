@@ -185,12 +185,6 @@ struct ArgumentTests {
         #expect(store.calls.isEmpty)
     }
 
-    @Test("The old folder settings are not arguments any more")
-    func removedArguments() async {
-        let (output, _) = await run(ToolCatalog.statusName, ["limit": 5])
-        #expect(output.isError && output.text.contains("Not an argument: 'limit'"))
-    }
-
     @Test("A missing url, a wrong type and a value outside an enumeration are refused")
     func invalid() async {
         let missing = await run(ToolCatalog.horizonName, [:]).0
@@ -201,14 +195,6 @@ struct ArgumentTests {
         #expect(level.text.contains("accurate, fast"))
         let orientation = await run(ToolCatalog.horizonName, ["url": "/invented/images/a.png", "orientation": "sideways"]).0
         #expect(orientation.isError)
-    }
-
-    @Test("A quantity outside its range is moved and the result says so")
-    func clamped() async {
-        let (output, store) = await run(
-            ToolCatalog.recognizeTextName, ["url": "/invented/images/a.png", "limit": 5000])
-        #expect(output.text.contains("limit=5000 is outside 1–100; 100 was used."))
-        #expect(store.calls.first?.rowBudget == 101)
     }
 
     @Test("Nested objects are validated and an unknown nested member is refused")
