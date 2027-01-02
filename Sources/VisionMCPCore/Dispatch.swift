@@ -4,15 +4,18 @@ public struct VisionTools: ToolHandler {
     private let store: any VisionStore
     private let timeout: Duration
     private let analysisBudget: Duration
+    private let folders: ChosenFolders
     private let tools: [String: Tool]
 
     public init(
         store: any VisionStore, timeout: Duration = ToolCatalog.timeout,
-        analysisBudget: Duration = ToolCatalog.analysisBudget
+        analysisBudget: Duration = ToolCatalog.analysisBudget,
+        folders: ChosenFolders = .shared
     ) {
         self.store = store
         self.timeout = timeout
         self.analysisBudget = analysisBudget
+        self.folders = folders
         self.tools = Dictionary(uniqueKeysWithValues: ToolCatalog.all().map { ($0.name, $0) })
     }
 
@@ -178,12 +181,9 @@ public struct VisionTools: ToolHandler {
     }
 
     private func status(notices: [String]) async -> String {
-        let folders = Folders.reachable().map { folder -> Value in
-            ["name": .string(folder.name), "path": .string(folder.path), "access": .string(folder.access)]
-        }
         let body: Value = [
             "binary": .string(Self.binaryPath),
-            "folders": .array(folders),
+            "folders": .string(folders.summary + " vision_choose_folder lets the person choose one."),
             "segmentationAssets": .string(await store.assetStatus()),
         ]
         return ToolStandard.withNotices(notices, Format.json(body))
