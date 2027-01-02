@@ -9,7 +9,7 @@ private func call(_ tool: String, _ arguments: [String: Value]) -> ToolCall {
 }
 
 private func tools(_ store: any VisionStore = FakeVisionStore()) -> VisionTools {
-    VisionTools(store: store)
+    VisionTools(store: store, folders: ChosenFolders(paths: [], canWrite: true))
 }
 
 @Suite("Files and folders")
@@ -138,36 +138,31 @@ struct FileTests {
         }
     }
 
-    @Test("A macOS refusal says which folders can be reached and what to do, by where the path is")
+    @Test("A refusal by macOS names the chosen folders and the tool that lets the person choose, for reading and for writing")
     func refusalTexts() {
-        let home = "/Users/user"
-        let outside = ToolError.macOSRefusal(path: "/Users/user/Pictures/a.png", writing: false, home: home)
-        #expect(outside.contains("outside the folders this server can reach"))
-        #expect(
-            outside.contains(
-                "read ~/Desktop, ~/Documents, ~/Code and ~/Downloads, and create new files only in ~/Downloads"))
-        let privacy = ToolError.macOSRefusal(path: "/Users/user/Desktop/a.png", writing: false, home: home)
-        #expect(privacy.contains("Privacy & Security → Files & Folders → apple-vision-mcp") && privacy.contains("turn on Desktop"))
-        let readOnly = ToolError.macOSRefusal(path: "/Users/user/Documents/out.png", writing: true, home: home)
-        #expect(readOnly.contains("which this server can only read") && readOnly.contains("~/Downloads"))
-        let code = ToolError.macOSRefusal(path: "/Users/user/Code/a.png", writing: false, home: home)
-        #expect(!code.contains("Files & Folders") && code.contains("system flag"))
-        let download = ToolError.macOSRefusal(path: "/Users/user/Downloads/out.png", writing: true, home: home)
-        #expect(download.contains("turn on Downloads"))
-        let elsewhere = ToolError.macOSRefusal(path: "/Users/user/Elsewhere/out.png", writing: true, home: home)
-        #expect(elsewhere.contains("Pass an outputURL inside ~/Downloads."))
-        #expect([outside, privacy, readOnly, code, download, elsewhere].allSatisfy { $0.count <= ToolStandard.longestError })
+        let folders = ChosenFolders(paths: ["/Users/user/Work"], canWrite: true)
+        for path in ["/Users/user/Elsewhere/a.png", "/Users/user/Workshop/out.png"] {
+            let outside = ToolError.macOSRefusal(path: path, folders: folders)
+            #expect(outside.contains("outside the folders the person chose"))
+            #expect(outside.contains("read and write the folders the person chose: /Users/user/Work."))
+            #expect(outside.contains("vision_choose_folder"))
+            #expect(outside.count <= ToolStandard.longestError)
+        }
+        let inside = ToolError.macOSRefusal(path: "/Users/user/Work/a.png", folders: folders)
+        #expect(inside.contains("although the person chose its folder") && !inside.contains("vision_choose_folder"))
     }
 
-    @Test("Status names the fixed folders without a root list to configure")
+    @Test("Status names the chosen folders, or says that none is chosen")
     func status() async throws {
         let result = await tools().handle(call(ToolCatalog.statusName, [:]))
         #expect(!result.isError && result.objects.isEmpty)
         let body = try #require(try JSONDecoder().decode(Value.self, from: Data(result.text.utf8)).objectValue)
-        let folders = try #require(body["folders"]?.arrayValue).compactMap(\.objectValue)
-        #expect(folders.map { $0["name"]?.stringValue } == ["Desktop", "Documents", "Code", "Downloads"])
-        #expect(folders.map { $0["access"]?.stringValue } == ["read only", "read only", "read only", "read and create new files"])
-        #expect(folders.map { $0["path"]?.stringValue } == Folders.reachable().map(\.path))
+        let none = try #require(body["folders"]?.stringValue)
+        #expect(none.contains("No folder is chosen yet") && none.contains("vision_choose_folder"))
+        let chosen = await VisionTools(
+            store: FakeVisionStore(), folders: ChosenFolders(paths: ["/Users/user/Work"], canWrite: true)
+        ).handle(call(ToolCatalog.statusName, [:]))
+        #expect(chosen.text.contains("can read and write the folders the person chose: /Users/user/Work."))
         #expect(body["segmentationAssets"] == "notReady")
     }
 }

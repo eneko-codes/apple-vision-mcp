@@ -75,6 +75,7 @@ public enum ToolCatalog {
 
     public static func all() -> [Tool] {
         [
+            ChosenFolders.tool(prefix: "vision"),
             status, listSupportedValues, recognizeText, recognizeDocuments, detectTextRectangles,
             detectBarcodes, classifyImage, detectFaces, detectHumans, detectHumanPose, detectAnimals,
             featurePrintDistance, aesthetics, lensSmudge, saliency, detectContours, detectRectangles,
@@ -170,7 +171,7 @@ public enum ToolCatalog {
     }
 
     private static func newPath(_ role: String) -> String {
-        "\(role) A new file in ~/Downloads, as a path or file:// URL."
+        "\(role) A new file, as a path or file:// URL."
     }
 
     private static func imageProperties(_ extra: [String: Value] = [:]) -> [String: Value] {
@@ -222,7 +223,7 @@ public enum ToolCatalog {
 
     static let status = tool(
         statusName, "Vision folders and assets", on: "status",
-        does: "Lists the folders this server reaches and the download state of the segmentation model.",
+        does: "Shows the folders the person chose for this server and the download state of the segmentation model.",
         properties: [:])
 
     static let listSupportedValues = tool(

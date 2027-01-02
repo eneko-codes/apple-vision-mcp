@@ -4,7 +4,7 @@
 
 # apple-vision-mcp
 
-A local MCP server, written in Swift, that exposes Apple's Vision framework to Claude through its Swift API (`RecognizeTextRequest`, `DetectBarcodesRequest`, `VideoProcessor` and the rest). It ships as a Claude extension, and each of its 23 tools is a permission switch in Claude.
+A local MCP server, written in Swift, that exposes Apple's Vision framework to Claude through its Swift API (`RecognizeTextRequest`, `DetectBarcodesRequest`, `VideoProcessor` and the rest). It ships as a Claude extension, and each of its 24 tools is a permission switch in Claude.
 
 Names, arguments and results follow Vision's own: requests, revisions, `regionOfInterest`, `recognitionLevel`, `CGImagePropertyOrientation` cases and normalized coordinates with the origin at the lower left. Images and videos only: a PDF is refused, and the error names `pdf_render_pages` of [apple-pdf-mcp](https://github.com/eneko-codes/apple-pdf-mcp) for rendering its pages.
 
@@ -16,7 +16,8 @@ Row results are paged with `limit` and `offset`. The effect `create` means the t
 
 | Tool | Effect | What it does |
 |---|---|---|
-| `vision_status` | read | Lists the folders this server reaches and the download state of the segmentation model. |
+| `vision_status` | read | Shows the folders you chose and the download state of the segmentation model. |
+| `vision_choose_folder` | update | Opens the macOS folder panel, where you choose the folders the server may use. |
 | `vision_list_supported_values` | read | Lists the revisions, languages, symbologies and other values that a Vision request supports. |
 | `vision_recognize_text` | read | Recognizes the lines of text in one image file. |
 | `vision_recognize_documents` | read | Recognizes the structure of a document in one image file: title, paragraphs, tables, lists and barcodes. |
@@ -42,19 +43,16 @@ Row results are paged with `limit` and `offset`. The effect `create` means the t
 
 ## What it can reach
 
-The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can open. It has no setting for folders.
+The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `vision_choose_folder` opens.
 
-- It can read `~/Desktop`, `~/Documents`, `~/Code` and `~/Downloads`.
-- It creates new PNG files (masks and heat maps) only in `~/Downloads`, never over an existing file, never over a file the call reads, and only when a call passes `outputURL`.
+- A chosen folder is open to the server with everything inside it, for reading and for new files. Choose the narrowest folder that holds what you need.
+- The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-vision-mcp/Data/Library/Application Support` and restart Claude.
+- It creates new PNG files (masks and heat maps) only when a call passes `outputURL`, never over an existing file and never over a file the call reads.
 - It refuses anything that is not a regular file, apart from the `.mlmodelc` folder of a Core ML model.
 - It has no network entitlement. Only `vision_segment_object` with `downloadAssets=true` makes Vision download its segmentation model, through a system service, to the Mac's system storage; no image, file or path is sent.
 - It sends no Apple event and opens no app.
 
-The permission macOS asks for is the Files & Folders one, the first time a call reaches `~/Desktop`, `~/Documents` or `~/Downloads`. `~/Code` is not protected by macOS and asks for nothing. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-vision-mcp`; it takes effect at once.
-
-An error says which of two things refused a path. A refusal by macOS (the sandbox or the privacy permission) lists the folders above and says what to do. An ordinary permission error (the file's own mode) says so, and System Settings is not the fix.
-
-`vision_status` names the fixed folders and the path of the program, and reports the state of the segmentation model. It opens no folder, so it never shows a permission dialog. The server shows none at launch either.
+A call for a file outside the chosen folders says to call `vision_choose_folder`, which opens the panel at that file's folder. An ordinary permission error (the file's own mode) says so instead.
 
 ## Log
 
@@ -88,12 +86,12 @@ The tests that run Vision itself draw their own text, QR codes, shapes, a page o
 ## Known limits
 
 - **Run against the real Vision framework, on drawn images, in the tests:** every tool except the three below, including text, documents, barcodes, classification, rectangles, contours, horizon, saliency, masks, registration and optical flow, and video analysis and tracking on a generated video.
-- **Run from Claude with the installed server on macOS 27.3:** text read from invented images in `~/Code` and `~/Downloads`, and a file under `~/Library/Caches` refused by the sandbox with the message above. The first request took 43 seconds and the next ones were fast, so the call limit is 180 seconds. Nothing else was run that way.
+- **The first request on a Mac is slow.** It took 43 seconds from Claude with the installed server on macOS 27.3 and the next ones were fast, so the call limit is 180 seconds.
 - **Not run: the segmentation model.** `vision_segment_object` was never given a downloaded model, so a successful segmentation, the `downloadAssets` path and the scribble seed (whose pixel format Apple does not document; this server passes an 8-bit grayscale buffer) were not run. Its refusals while the model is missing, and the model state in `vision_status`, were.
 - **Not run: real detections of faces, people, hands and animals.** No photograph of a real person is used, and Vision finds nothing in a drawing. Those tools were run on drawings in every request variant and return empty results; the conversion of observations to JSON is tested on observations built in code, but landmarks, capture quality, joints, hand chirality and animal labels were never seen on a detection.
 - **Not run: a Core ML model.** `vision_perform_coreml` takes a `.mlmodelc` folder. No model was available, so a successful request and an image output were not run; its refusals were.
-- **The sandbox was proven on a copy, not on the real folders.** A copy of the binary signed ad hoc under another identifier, with the same entitlements and an invented folder under `~/Library/Caches` in place of `~/Desktop`, read a file inside that folder, and macOS refused a file outside it, a symbolic link inside it that leads out, a path with `..` that leads out, and a new file in a read-only folder. Not run: the real `~/Desktop`, `~/Documents`, `~/Downloads` and `~/Code`, the Files & Folders dialog, and the extension launched by Claude Desktop.
-- **A hard link leads out of a folder.** A hard link inside a readable folder to a file elsewhere can be read. The server only creates files, so none can be changed through one.
+- **Run against the signed and sandboxed server with no folder chosen:** `vision_status`, and an image outside the chosen folders refused with the tool to call. Not run: reading an image or creating a PNG in a chosen folder through the signed server.
+- **A hard link leads out of a folder.** A hard link inside a chosen folder to a file elsewhere can be read. The server only creates files, so none can be changed through one.
 - **Faces come only from `vision_detect_faces`.** `vision_process_video` refuses every face request, a body pose reports head joints (nose, eyes, ears) and no face, and `vision_perform_coreml` returns whatever its model produces.
 - **Registration writes no image.** `vision_align_images` returns transforms and flow at points; which image each transform moves is not verified, so it writes none.
 - **Contour points are clipped** to `maxPointsPerContour` in each row, and the result says so. A Core ML feature value is shown as its first 1000 characters, and the rest cannot be read here.

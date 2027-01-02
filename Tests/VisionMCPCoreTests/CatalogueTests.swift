@@ -6,11 +6,11 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test("The server offers the 23 tools of the specification, each once")
+    @Test("The server offers its 24 tools, each once")
     func tools() {
         let names = ToolCatalog.all().map(\.name)
-        #expect(names.count == 23)
-        #expect(Set(names).count == 23)
+        #expect(names.count == 24)
+        #expect(Set(names).count == 24)
         #expect(names.allSatisfy { $0.hasPrefix("vision_") })
         for tool in ToolCatalog.all() {
             #expect(tool.description?.isEmpty == false)
@@ -103,7 +103,7 @@ struct CatalogueTests {
     @Test("A tool that does not write is a read, and the schema bounds match the constants")
     func readOnlyAndBounds() throws {
         for tool in ToolCatalog.all() where !ToolCatalog.pathArguments[tool.name, default: [:]].values.contains(.write) {
-            #expect(tool.effect == .read, "\(tool.name)")
+            #expect(tool.effect == (tool.name.hasSuffix(ChosenFolders.toolSuffix) ? .update : .read), "\(tool.name)")
         }
         let recognise = try #require(ToolCatalog.all().first { $0.name == ToolCatalog.recognizeTextName })
         guard case .object(let schema) = recognise.inputSchema, case .object(let properties)? = schema["properties"],
@@ -138,7 +138,7 @@ struct PagingSchemaTests {
     func rowTools() {
         let unpaged: Set = [
             ToolCatalog.statusName, ToolCatalog.aestheticsName, ToolCatalog.lensSmudgeName, ToolCatalog.horizonName,
-            ToolCatalog.maskName, ToolCatalog.segmentObjectName,
+            ToolCatalog.maskName, ToolCatalog.segmentObjectName, "vision" + ChosenFolders.toolSuffix,
         ]
         for tool in ToolCatalog.all() where !unpaged.contains(tool.name) {
             #expect(properties(tool)["limit"] != nil, "\(tool.name)")
