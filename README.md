@@ -12,7 +12,7 @@ Not affiliated with or endorsed by Apple Inc.
 
 ## Tools
 
-Row results are paged with `limit` and `offset`. The effect `create` means the tool can create one new PNG file when it is given `outputURL`; the rest only read.
+Row results are paged with `limit` and `offset`. The effect `create` means the tool can create one new PNG file when it is given `outputURL`, and `update` that it changes which folders the server may use; the rest only read.
 
 | Tool | Effect | What it does |
 |---|---|---|
@@ -64,7 +64,7 @@ Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-vision-mcp-<date>.
 
 ### Requirements
 
-- macOS 27 or later on Apple silicon
+- macOS 27.3 or later on Apple silicon
 - Swift 6.0 or later (Xcode 27 ships it)
 - A code signing identity. Ad hoc works, but every rebuild then asks for permission again.
 

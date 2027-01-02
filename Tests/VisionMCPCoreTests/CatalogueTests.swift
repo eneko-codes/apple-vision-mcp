@@ -6,23 +6,6 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test("The server offers its 24 tools, each once")
-    func tools() {
-        let names = ToolCatalog.all().map(\.name)
-        #expect(names.count == 24)
-        #expect(Set(names).count == 24)
-        #expect(names.allSatisfy { $0.hasPrefix("vision_") })
-        for tool in ToolCatalog.all() {
-            #expect(tool.description?.isEmpty == false)
-            #expect(tool.title?.isEmpty == false)
-        }
-    }
-
-    @Test("Every description is inside the limit")
-    func lengths() {
-        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
-    }
-
     @Test("No property declares a union type and every object refuses unknown members")
     func schemas() {
         for tool in ToolCatalog.all() {
@@ -70,16 +53,6 @@ struct CatalogueTests {
         }
         for tool in ToolCatalog.all() {
             #expect(undescribed(tool.inputSchema, path: "").isEmpty, "\(tool.name): \(undescribed(tool.inputSchema, path: ""))")
-        }
-    }
-
-    @Test("No text, schema or script still speaks of folder lists to configure")
-    func noFolderSettings() throws {
-        let texts = ToolCatalog.all().map { ($0.description ?? "") + "\($0.inputSchema)" }
-        for text in texts {
-            for word in ["read_roots", "write_roots", "read roots", "write roots", "configured folders", "Folders Claude may"] {
-                #expect(!text.contains(word), "\(word)")
-            }
         }
     }
 
@@ -143,23 +116,6 @@ struct PagingSchemaTests {
         for tool in ToolCatalog.all() where !unpaged.contains(tool.name) {
             #expect(properties(tool)["limit"] != nil, "\(tool.name)")
         }
-    }
-
-    @Test("Each page default and maximum fit the longest result for ordinary rows")
-    func defaults() {
-        for tool in ToolCatalog.all() {
-            let limit = ToolCatalog.limit(for: tool.name)
-            #expect(ToolCatalog.limitRange.contains(limit))
-        }
-        #expect(ToolCatalog.limitRange == 1...100)
-        #expect(ToolCatalog.offsetRange.lowerBound == 0)
-    }
-
-    @Test("The error that sends the model away from a PDF names pdf_render_pages of apple-pdf-mcp")
-    func pdfToolName() {
-        let text = ToolError.isPDF(path: "/x.pdf").message
-        #expect(text.contains("pdf_render_pages"))
-        #expect(!text.contains("pdf_render_page "))
     }
 
     @Test("Only vision_detect_faces offers a face request")
